@@ -25,28 +25,94 @@ Everything else is already filled in for you.
 
 **3. Run it**
 
-The Next.js app isn't scaffolded yet. Once it is: `npm install && npm run dev`.
+```bash
+npm install && npm run dev
+```
 
-## Secrets
+---
 
-- **`.env.local` is gitignored. Never commit it, and never paste a key into the
-  README or an issue.** Git history is permanent, and a private repo is not a
-  secret store — every collaborator and integration can read it.
-- **Never prefix a secret with `NEXT_PUBLIC_`.** That inlines it into the browser
-  bundle. `NEXT_PUBLIC_WALLET_ADDRESS` is the only safe one — it's a public
-  address, not a key.
-- **One machine holds the wallet key.** Flashpoint charges per call in USDC, so a
-  stray retry loop spends real money. Front-end and content work runs against
-  saved story JSON and needs no paid calls.
-- **To hand over the wallet key, use a shared password manager** — not Slack,
-  Discord, email, or SMS.
-- **Vercel reads none of this.** Set vars in Project Settings → Environment
-  Variables, flagged Sensitive.
+## How it runs
 
-## Wallet
+Nothing is written by hand. The loop is:
 
-Paying wallet: `0x0c24fad98F2dC40e7750F7d24B44E2BCc26D8fea`
-([BaseScan](https://basescan.org/address/0x0c24fad98F2dC40e7750F7d24B44E2BCc26D8fea))
+```
+hourly quote poll  ->  scoring + suppression  ->  events row (status: new)
+                                                      |
+                            Claude writes the research brief  (assignment desk)
+                                                      |
+                       Flashpoint designs, publishes and emails the survey
+                                                      |
+                                        ... recipients answer ...
+                                                      |
+                              results fetched  ->  Claude writes the article
+                                                      |
+                                      published to /newspaper, stored in Supabase
+```
 
-Needs native USDC on **Base mainnet** — not Ethereum mainnet, not bridged
-USDC.e. Check the balance before any demo.
+Two tabs: **Newsroom** (`/newsroom`) shows every event and where its story stands,
+with buttons to fire a test trigger and run the pipeline on demand. **The newspaper**
+(`/newspaper`) is the published output.
+
+### Setup
+
+1. Apply the migrations in order, pasting each into the Supabase SQL editor:
+   `0001_triggers.sql`, `0002_manual_surveys.sql`, `0003_bellwether_articles.sql`,
+   `0004_autonomous_pipeline.sql`.
+2. Seed the watchlist and tune the score threshold:
+
+```bash
+npm run seed && npm run backtest
+```
+
+3. Start the app:
+
+```bash
+npm run dev
+```
+
+4. Once deployed, schedule the jobs: edit `supabase/cron.sql` to substitute your app
+   URL and `CRON_SECRET`, then run it once in the SQL editor.
+
+### What a story costs
+
+| Step | Cost |
+| --- | --- |
+| Research brief (Claude Sonnet) | ~$0.005 |
+| Survey built, published, emailed (2 x `tool_survey`) | $1.00 |
+| Each results check | $0.50 |
+| Article (Claude Sonnet) | ~$0.015 |
+| **Per published story** | **~$1.52** |
+
+Flashpoint is paid in USDC from the agent wallet; Claude is billed to
+`ANTHROPIC_API_KEY`. Recipients never cost anything, so 3 addresses and 300 are
+the same price. The caps that stop this running away live in
+`lib/newsroom/config.ts`: one story per pipeline run, results checked at most 6
+times, and never sooner than 10 minutes after sending.
+
+### Three things that will bite you
+
+**Sigma seeds are real inputs, not placeholders.** The nightly recompute needs ~10
+sessions of daily closes, so during a hackathon the hand-seeded `sigma_20d_pct`
+values in `scripts/seed-watchlist.ts` are what the scorer actually runs on. And
+sigma is computed from one observation per day, never the hourly rows.
+
+**Supabase pauses Free projects after ~1 week idle**, which kills a demo silently.
+The hourly poll is itself enough activity to prevent it. If you switch it off,
+restore and smoke-test the day *before* judging.
+
+**The publish gate asks more than once.** Flashpoint wants a fresh confirmation in
+its own turn and will not accept a carried-forward one, so the send is a bounded
+loop (3 attempts). If a survey shows "not sent" in the newsroom, the **Resume
+send** button answers the gate again for $0.50 rather than rebuilding for $1.00.
+
+### The handoff, if you want to drive it yourself
+
+```sql
+select * from claim_next_event();
+```
+
+Atomic — two workers can never take the same event. Each row carries `kind`,
+`symbol`, `percent_change`, `sigma`, `score`, a `context` blob and a
+`survey_angle`. Move it along by setting `status`: `new` -> `claimed` ->
+`surveying` -> `published`. The concurrency cap counts anything not yet
+`published`, so a pipeline that never updates status wedges the trigger layer shut.
