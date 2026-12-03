@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { UserButton } from "@clerk/nextjs";
 import { getAdmin, isSignedIn } from "@/lib/admin";
+import { clerkConfigured } from "@/lib/clerk-config";
 
 const tab: React.CSSProperties = {
   padding: ".5rem .9rem",
@@ -11,8 +12,11 @@ const tab: React.CSSProperties = {
 };
 
 export default async function Nav() {
-  const admin = await getAdmin();
-  const signedIn = admin ? true : await isSignedIn();
+  // Without Clerk there is no session to look up and no <UserButton/> that can
+  // mount, so skip both rather than render an auth control that would throw.
+  const auth = clerkConfigured();
+  const admin = auth ? await getAdmin() : null;
+  const signedIn = admin ? true : auth ? await isSignedIn() : false;
 
   return (
     <nav
@@ -26,9 +30,18 @@ export default async function Nav() {
         flexWrap: "wrap",
       }}
     >
-      <strong style={{ marginRight: ".75rem", letterSpacing: ".06em" }}>
+      <Link
+        href="/"
+        style={{
+          marginRight: ".75rem",
+          letterSpacing: ".06em",
+          fontWeight: 700,
+          textDecoration: "none",
+          color: "var(--fg)",
+        }}
+      >
         BELLWETHER
-      </strong>
+      </Link>
       <Link href="/newspaper" style={tab}>
         The newspaper
       </Link>
@@ -41,9 +54,11 @@ export default async function Nav() {
       {signedIn ? (
         <UserButton />
       ) : (
-        <Link href="/sign-in" style={{ ...tab, color: "var(--muted)", fontSize: ".85rem" }}>
-          Admin sign in
-        </Link>
+        auth && (
+          <Link href="/sign-in" style={{ ...tab, color: "var(--muted)", fontSize: ".85rem" }}>
+            Admin sign in
+          </Link>
+        )
       )}
     </nav>
   );

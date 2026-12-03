@@ -1,11 +1,20 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
+import { NextResponse } from "next/server";
+import { clerkConfigured } from "@/lib/clerk-config";
 
 /**
  * Makes the Clerk session available to pages and route handlers. It is NOT the
  * security boundary: every admin page and API route checks for itself (see
  * lib/admin.ts and lib/guard.ts).
+ *
+ * When Clerk isn't configured this is a pass-through. `clerkMiddleware()`
+ * throws on a missing publishable key, and because the matcher below covers
+ * every page, that single throw turned the entire public site into a 500.
+ * Admin sign-in is unavailable without keys; the newspaper is not.
  */
-export default clerkMiddleware();
+export default clerkConfigured()
+  ? clerkMiddleware()
+  : () => NextResponse.next();
 
 export const config = {
   matcher: [

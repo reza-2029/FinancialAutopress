@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
 import { getAdmin, isSignedIn } from "@/lib/admin";
+import { clerkConfigured } from "@/lib/clerk-config";
+import AuthUnavailable from "@/components/AuthUnavailable";
 
 /**
  * Server-side gate for admin pages. Signed-out visitors go to sign-in; a
@@ -12,6 +14,10 @@ export default async function AdminGate({
   children: React.ReactNode;
   returnTo: string;
 }) {
+  // No Clerk project: nobody can be an admin, so say that plainly instead of
+  // bouncing to a sign-in page that cannot work.
+  if (!clerkConfigured()) return <AuthUnavailable action="The admin area" />;
+
   const admin = await getAdmin();
   if (admin) return <>{children}</>;
 

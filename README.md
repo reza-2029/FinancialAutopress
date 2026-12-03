@@ -84,6 +84,27 @@ Only admins sign in; the newspaper is public. Plan and rationale: `PLAN-AUTH.md`
 3. Owners invite further admins from `/admin/team`. `/admin` and `/newsroom` are admin-only,
    as are all the endpoints that spend money. The scheduled jobs keep using `CRON_SECRET`.
 
+### Routes and endpoints
+
+| Route | Who can reach it |
+| --- | --- |
+| `/` and `/newspaper` | Public — the newspaper front: live articles, then sample stories |
+| `/sign-in`, `/sign-up` | Public, invite-only sign-up |
+| `/admin`, `/admin/surveys`, `/admin/team`, `/newsroom` | Admins only |
+
+Trigger-layer endpoints:
+
+- `GET /api/triggers/status` — last poll, recent candidates, fired events
+- `POST /api/triggers/simulate` — inject an event through the real scoring path
+- `POST /api/cron/poll` — hourly tick (requires `CRON_SECRET`)
+- `POST /api/cron/nightly` — sigma recompute, FRED pull, prune
+
+Clerk is **optional**. With no `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` /
+`CLERK_SECRET_KEY` set, the newspaper serves normally and the admin routes say
+admin auth is unavailable instead of erroring. Add both keys to turn sign-in and
+the admin panel on. The money endpoints stay closed either way — they need
+`CRON_SECRET` or an admin session.
+
 ### What a story costs
 
 | Step | Cost |

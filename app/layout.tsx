@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
 import Nav from "@/components/Nav";
+import { clerkConfigured } from "@/lib/clerk-config";
 
 export const metadata: Metadata = {
   title: "Bellwether",
@@ -64,8 +65,7 @@ const globalCss = `
 `;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <ClerkProvider>
+  const shell = (
     <html lang="en">
       <head>
         <style dangerouslySetInnerHTML={{ __html: globalCss }} />
@@ -75,6 +75,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
       </body>
     </html>
-    </ClerkProvider>
   );
+
+  // ClerkProvider needs a publishable key and throws without one. Wrapping the
+  // whole tree in it unconditionally took the public site down on a deployment
+  // that has no Clerk project, so it only goes on when Clerk is configured.
+  return clerkConfigured() ? <ClerkProvider>{shell}</ClerkProvider> : shell;
 }
