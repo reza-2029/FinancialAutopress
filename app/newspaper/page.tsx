@@ -14,11 +14,21 @@ const KIND_LABEL: Record<string, string> = {
   probability_shift: "PROBABILITY SHIFT",
 };
 
+/**
+ * Formats a date, pinned to UTC.
+ *
+ * A bare "2025-01-27" parses as UTC midnight, which `toLocaleDateString` then
+ * renders in the local zone — so west of Greenwich every story published a day
+ * early, and the Nvidia sample claimed to have been fielded the evening BEFORE
+ * the drop it surveys. The dates here are calendar days, not instants, so UTC
+ * is the only reading that does not move them.
+ */
 const fmtDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", {
     day: "numeric",
     month: "long",
     year: "numeric",
+    timeZone: "UTC",
   });
 
 /* ------------------------------------------------------------------ sample */
