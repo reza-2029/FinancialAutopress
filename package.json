@@ -11,7 +11,8 @@
     "seed": "tsx scripts/seed-watchlist.ts",
     "backtest": "tsx scripts/backtest.ts",
     "poll": "tsx scripts/poll-once.ts",
-    "nightly": "tsx scripts/nightly-once.ts"
+    "nightly": "tsx scripts/nightly-once.ts",
+    "story": "tsx scripts/synthetic-story.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",
