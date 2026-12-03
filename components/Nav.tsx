@@ -1,14 +1,17 @@
 import Link from "next/link";
-import { UserButton } from "@clerk/nextjs";
-import { getAdmin, isSignedIn } from "@/lib/admin";
-import { clerkConfigured } from "@/lib/clerk-config";
+import { currentAnalyticsAdmin } from "@/lib/analytics-auth";
 
+/**
+ * The masthead bar.
+ *
+ * Deliberately no Clerk. The admin control here is the survey-analytics
+ * sign-in — one signed cookie, no third-party keys, works on any deployment.
+ * The Clerk-based /admin pages still exist and are still reachable by URL,
+ * but they are not advertised here: two competing sign-in buttons in one bar
+ * is worse than none.
+ */
 export default async function Nav() {
-  // Without Clerk there is no session to look up and no <UserButton/> that can
-  // mount, so skip both rather than render an auth control that would throw.
-  const auth = clerkConfigured();
-  const admin = auth ? await getAdmin() : null;
-  const signedIn = admin ? true : auth ? await isSignedIn() : false;
+  const analyticsAdmin = await currentAnalyticsAdmin();
 
   return (
     <nav className="site-nav" aria-label="Primary navigation">
@@ -19,27 +22,13 @@ export default async function Nav() {
         </Link>
 
         <div className="nav-meta">
-          <span>Independent market intelligence</span>
-          <Link href="/newspaper" className="edition-link">
-            Today&apos;s edition <span aria-hidden="true">↗</span>
+          <span>Autonomous market intelligence</span>
+          <Link
+            href={analyticsAdmin ? "/analytics" : "/analytics/sign-in"}
+            className="nav-admin"
+          >
+            {analyticsAdmin ? "Analytics" : "Admin log in"}
           </Link>
-
-          {/* The admin controls live in the masthead rather than a second bar:
-              they are staff furniture, not part of the paper. */}
-          {admin && (
-            <Link href="/admin" className="nav-admin">
-              Admin
-            </Link>
-          )}
-          {signedIn ? (
-            <UserButton />
-          ) : (
-            auth && (
-              <Link href="/sign-in" className="nav-admin">
-                Admin sign in
-              </Link>
-            )
-          )}
         </div>
       </div>
     </nav>
