@@ -194,7 +194,7 @@ export default function Newsroom() {
         </div>
         <p style={{ color: "var(--muted)", fontSize: ".8rem", marginBottom: 0 }}>
           {state?.config.guarded
-            ? "These buttons are disabled because PIPELINE_REQUIRE_SECRET is on — in production the scheduled job drives the pipeline, so the endpoints are not open to the internet."
+            ? "These buttons are disabled."
             : "A commissioned story costs about $2.50 in USDC plus ~2\u00a2 to Anthropic. Each results check is another $0.50."}
         </p>
       </section>

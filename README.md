@@ -73,6 +73,17 @@ npm run dev
 4. Once deployed, schedule the jobs: edit `supabase/cron.sql` to substitute your app
    URL and `CRON_SECRET`, then run it once in the SQL editor.
 
+### Admin access
+
+Only admins sign in; the newspaper is public. Plan and rationale: `PLAN-AUTH.md`.
+
+1. Create a [Clerk](https://clerk.com) app, enable email + password, and put
+   `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` in `.env.local` and Vercel.
+2. `ADMIN_EMAILS` lists the owners (first: `siradukunda29@amherst.edu`). Sign up once as an
+   owner, then set Clerk's sign-up mode to **Restricted** so only invitees can register.
+3. Owners invite further admins from `/admin/team`. `/admin` and `/newsroom` are admin-only,
+   as are all the endpoints that spend money. The scheduled jobs keep using `CRON_SECRET`.
+
 ### What a story costs
 
 | Step | Cost |

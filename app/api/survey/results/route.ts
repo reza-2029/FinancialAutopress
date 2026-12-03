@@ -7,7 +7,7 @@ export const maxDuration = 300;
 
 export async function POST(req: Request) {
   // Spends money ($0.50 per call), so it is closed in production.
-  const auth = guard(req);
+  const auth = await guard(req);
   if (!auth.ok) {
     return Response.json({ error: auth.message }, { status: auth.status });
   }

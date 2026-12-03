@@ -26,7 +26,7 @@ interface Body {
 export async function POST(req: Request) {
   // Creating an event is free, but every event the pipeline then picks up costs
   // ~$2.50. Guarded in production for that reason, not for the write itself.
-  const auth = guard(req);
+  const auth = await guard(req);
   if (!auth.ok) {
     return Response.json({ error: auth.message }, { status: auth.status });
   }

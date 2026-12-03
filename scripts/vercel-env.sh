@@ -8,7 +8,6 @@
 #
 # Two values are set here rather than read from .env.local, because they only
 # apply in production:
-#   PIPELINE_REQUIRE_SECRET=1  closes the endpoints that spend money
 #   NEWSROOM_RECIPIENTS        the three fixed survey recipients
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -40,7 +39,7 @@ done < <(grep -E '^[A-Z_][A-Z0-9_]*=.+' .env.local)
 
 echo
 echo "Production-only settings:"
-put PIPELINE_REQUIRE_SECRET 1
+put ADMIN_EMAILS "siradukunda29@amherst.edu"
 put NEWSROOM_RECIPIENTS "tarittra29@amherst.edu,siradukunda29@amherst.edu,wmaube29@amherst.edu"
 
 echo

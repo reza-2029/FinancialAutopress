@@ -1,8 +1,11 @@
+import { denied } from "@/lib/guard";
 import { list } from "@/lib/flashpoint/store";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(req: Request) {
+  const no = await denied(req);
+  if (no) return no;
   try {
     return Response.json({ surveys: await list() });
   } catch (err) {

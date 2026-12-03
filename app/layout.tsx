@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ClerkProvider } from "@clerk/nextjs";
 import Nav from "@/components/Nav";
 
 export const metadata: Metadata = {
@@ -64,6 +65,7 @@ const globalCss = `
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
+    <ClerkProvider>
     <html lang="en">
       <head>
         <style dangerouslySetInnerHTML={{ __html: globalCss }} />
@@ -73,5 +75,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
       </body>
     </html>
+    </ClerkProvider>
   );
 }
