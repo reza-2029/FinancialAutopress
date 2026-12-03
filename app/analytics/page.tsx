@@ -139,7 +139,7 @@ export default async function AnalyticsPage() {
       <div className="an-head">
         <div>
           <p className="an-kicker">Staff only</p>
-          <h1>Who will pay, and for what</h1>
+          <h1>Research &amp; Revenue Strategy</h1>
         </div>
         <span className="an-who">
           {admin}
