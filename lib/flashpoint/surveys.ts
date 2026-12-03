@@ -128,11 +128,17 @@ export interface CreateOutcome {
  * why this takes two calls rather than one — we are not bypassing the gate, we
  * are answering it.
  */
+export type SurveyMode = "draft" | "publish" | "publish_and_send";
+
 export async function createSurvey(
   question: string,
   emails: string[],
-  send: boolean,
+  send: boolean | SurveyMode,
 ): Promise<CreateOutcome> {
+  const mode: SurveyMode =
+    typeof send === "string" ? send : send ? "publish_and_send" : "draft";
+  const wantsEmail = mode === "publish_and_send";
+  const wantsPublish = mode !== "draft";
   const session: Session = await openSession();
   const log: CreateOutcome["log"] = [];
   const record = (step: string, text: string) =>
@@ -152,7 +158,7 @@ export async function createSurvey(
     `how to word them and what order to put them in. Keep it neutral and short`,
     `enough to finish in a few minutes, and put any demographics at the end.`,
     `Run surveycheck before publishing.`,
-    send
+    wantsEmail
       ? [
           ``,
           `Then publish the survey, create an email list containing EXACTLY these`,
@@ -160,7 +166,14 @@ export async function createSurvey(
           emails.map((e) => `  - ${e}`).join("\n"),
           `and send the survey invitation to them.`,
         ].join("\n")
-      : `\nLeave it as a draft. Do not publish and do not send any email.`,
+      : wantsPublish
+        ? [
+            ``,
+            `Then publish the survey so it can accept responses.`,
+            `Do NOT create an email list and do NOT send any email to anyone —`,
+            `this survey will be answered by a synthetic panel, not by people.`,
+          ].join("\n")
+        : `\nLeave it as a draft. Do not publish and do not send any email.`,
     ``,
     `Report the survey_id and, if published, the public survey URL.`,
   ].join("\n");
@@ -175,11 +188,13 @@ export async function createSurvey(
   let surveyId = ids.surveyId;
   let sent = false;
 
-  if (send) {
+  if (wantsPublish) {
     const outcome = await runConfirmLoop(session, conversationId, log);
     combined += "\n" + outcome.combined;
     surveyId = surveyId ?? outcome.surveyId;
-    sent = outcome.sent;
+    // For a synthetic run there is nothing to mail, so being published
+    // IS the success condition.
+    sent = wantsEmail ? outcome.sent : outcome.published || outcome.sent;
   }
 
   return {
@@ -218,9 +233,9 @@ async function runConfirmLoop(
   for (let attempt = 1; attempt <= MAX_CONFIRM_ATTEMPTS; attempt++) {
     const confirm = await callTool(session, "tool_survey", {
       brief:
-        "confirm\n\nPublish the survey and send the email invitations to exactly " +
-        "the addresses given earlier in this conversation. Treat this message as " +
-        "the explicit confirmation the publish gate is waiting for.",
+        "confirm\n\nProceed with exactly what was asked earlier in this " +
+        "conversation. Treat this message as the explicit confirmation the " +
+        "publish gate is waiting for.",
       ...(conversationId ? { conversation_id: conversationId } : {}),
     });
 
