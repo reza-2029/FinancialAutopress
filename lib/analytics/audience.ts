@@ -12,11 +12,18 @@
  * quietly contradicting itself after one edit.
  *
  * What a newspaper actually needs from reader research is not "engagement".
- * It is three decisions:
+ * It is two decisions this survey can honestly answer:
  *   1. what to charge, per segment — the price ladder
  *   2. whom to spend acquisition on — revenue per thousand reachable
- *   3. what to commission to convert them — topic lift
  * Everything here exists to answer one of those.
+ *
+ * A third — what to commission, measured as the lift a story gives subscribe
+ * intent — was removed rather than reworded. The pipeline fields the survey
+ * when the event fires and writes the article FROM the answers, so the article
+ * does not exist while anyone is answering. There is no before-and-after to
+ * measure, and no way to tell apart a respondent who had read the piece from
+ * one who had not. Any number put under that heading would have been a claim
+ * about a step the product does not have.
  */
 
 export const PANEL = {
@@ -241,30 +248,6 @@ export function rankedSegments(): RankedSegment[] {
     };
   }).sort((a, b) => b.revenuePerThousand - a.revenuePerThousand);
 }
-
-/**
- * Which kinds of story moved people to say they would subscribe.
- *
- * These are OUR trigger classes, which is the point: the trigger layer already
- * decides what to survey, so it can be aimed at a growth goal rather than only
- * at newsworthiness.
- */
-export interface TopicLift {
-  topic: string;
-  triggerKind: string;
-  /** Percentage-point lift in stated subscribe intent, by cohort. */
-  genZ: number;
-  over60: number;
-  lowIncome: number;
-}
-
-export const TOPIC_LIFT: TopicLift[] = [
-  { topic: "Single-stock shocks", triggerKind: "single_stock_shock", genZ: 21, over60: 6, lowIncome: 9 },
-  { topic: "Interest rates and the Fed", triggerKind: "macro_release", genZ: 4, over60: 18, lowIncome: 11 },
-  { topic: "Petrol and energy prices", triggerKind: "commodity_move", genZ: 7, over60: 12, lowIncome: 15 },
-  { topic: "Election and policy odds", triggerKind: "probability_shift", genZ: 12, over60: 9, lowIncome: 6 },
-  { topic: "Market-wide selloffs", triggerKind: "index_move", genZ: 11, over60: 13, lowIncome: 10 },
-];
 
 /** Why subscribers say they would leave. Shares of those at risk. */
 export const CHURN_REASONS = [

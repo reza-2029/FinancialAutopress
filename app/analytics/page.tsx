@@ -8,7 +8,6 @@ import {
   INCOME_COHORTS,
   PANEL,
   REGION_COHORTS,
-  TOPIC_LIFT,
   bestPriceFor,
   rankedSegments,
   singlePriceVsTiered,
@@ -228,41 +227,6 @@ export default async function AnalyticsPage() {
       </section>
 
       {/* ------------------------------------------------------------- 3 */}
-      <section className="sec">
-        <h2>What makes each group subscribe</h2>
-        <p>
-          How much more likely each group is to subscribe after reading that kind of
-          story. These are the triggers the newsroom already watches.
-        </p>
-
-        <table className="t">
-          <thead>
-            <tr>
-              <th>Story</th>
-              <th>Works best on</th>
-              <th className="n">Lift</th>
-            </tr>
-          </thead>
-          <tbody>
-            {TOPIC_LIFT.map((t) => {
-              const best = [
-                { who: "Gen Z", v: t.genZ },
-                { who: "Over 60", v: t.over60 },
-                { who: "Under $50k", v: t.lowIncome },
-              ].sort((x, y) => y.v - x.v)[0];
-              return (
-                <tr key={t.topic}>
-                  <td>{t.topic}</td>
-                  <td>{best.who}</td>
-                  <td className="n">+{best.v} pts</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </section>
-
-      {/* ------------------------------------------------------------- 4 */}
       <section className="sec">
         <h2>What we would do</h2>
         <ol className="advice">
