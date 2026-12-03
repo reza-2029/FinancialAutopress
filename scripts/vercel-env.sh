@@ -31,6 +31,8 @@ echo "Uploading from .env.local:"
 while IFS='=' read -r key value; do
   case "$key" in
     ''|\#*) continue ;;
+    # Vercel manages its own tokens; re-uploading them is wrong and noisy.
+    VERCEL_*) continue ;;
   esac
   [ -z "$value" ] && continue
   put "$key" "$value"
