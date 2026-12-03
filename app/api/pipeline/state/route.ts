@@ -1,11 +1,13 @@
-import { GUARDED } from "@/lib/guard";
+import { denied } from "@/lib/guard";
 import { MAX_RESULTS_ATTEMPTS, MIN_WAIT_MINUTES, RECIPIENTS } from "@/lib/newsroom/config";
 import { serviceClient } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
 /** Everything the newsroom page needs to show where each story stands. */
-export async function GET() {
+export async function GET(req: Request) {
+  const no = await denied(req);
+  if (no) return no;
   try {
     const sb = serviceClient();
 
@@ -30,7 +32,8 @@ export async function GET() {
 
     return Response.json({
       config: {
-        guarded: GUARDED,
+        // Admin sessions authorise the buttons, so they are never disabled.
+        guarded: false,
         recipients: RECIPIENTS,
         minWaitMinutes: MIN_WAIT_MINUTES,
         maxResultsAttempts: MAX_RESULTS_ATTEMPTS,

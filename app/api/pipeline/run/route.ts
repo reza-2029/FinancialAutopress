@@ -8,13 +8,12 @@ export const maxDuration = 300;
  * One turn of the autonomous loop: commission any new trigger event, then try
  * to publish one survey whose responses have landed.
  *
- * Open by default because this is a localhost prototype, but it SPENDS MONEY
- * (~$1.00 to field a story, $0.50 per results attempt, ~2c to Anthropic). Set
- * PIPELINE_REQUIRE_SECRET=1 before exposing it anywhere, and it will demand the
- * same bearer token as the cron routes.
+ * It SPENDS MONEY (~$1.00 to field a story, $0.50 per results attempt, ~2c to
+ * Anthropic), so it is never open: the scheduled job presents CRON_SECRET and
+ * the admin panel presents a signed-in admin session (see lib/guard.ts).
  */
 export async function POST(req: Request) {
-  const auth = guard(req);
+  const auth = await guard(req);
   if (!auth.ok) {
     return Response.json({ error: auth.message }, { status: auth.status });
   }

@@ -1,3 +1,4 @@
+import { denied } from "@/lib/guard";
 import { loadConfig } from "@/lib/triggers/config";
 import { etDate, isMarketHours } from "@/lib/triggers/market-hours";
 import { serviceClient } from "@/lib/supabase";
@@ -5,7 +6,9 @@ import { serviceClient } from "@/lib/supabase";
 export const dynamic = "force-dynamic";
 
 /** Everything you need to answer "is the trigger layer alive and why did/didn't it fire?" */
-export async function GET() {
+export async function GET(req: Request) {
+  const no = await denied(req);
+  if (no) return no;
   const sb = serviceClient();
   const now = new Date();
 
