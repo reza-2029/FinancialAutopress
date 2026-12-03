@@ -1,3 +1,4 @@
+import { guard } from "@/lib/guard";
 import { confirmAndSend } from "@/lib/flashpoint/surveys";
 import { get, put } from "@/lib/flashpoint/store";
 import { serviceClient } from "@/lib/supabase";
@@ -14,6 +15,12 @@ export const maxDuration = 300;
  * already spent building the survey is not thrown away.
  */
 export async function POST(req: Request) {
+  // Spends money ($0.50+ per confirm attempt), so it is closed in production.
+  const auth = guard(req);
+  if (!auth.ok) {
+    return Response.json({ error: auth.message }, { status: auth.status });
+  }
+
   let body: { id?: string };
   try {
     body = await req.json();

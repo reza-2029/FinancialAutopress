@@ -1,3 +1,4 @@
+import { guard } from "@/lib/guard";
 import { get } from "@/lib/flashpoint/store";
 import { assertWritable, saveArticle } from "@/lib/newsroom/store";
 import { writeArticle } from "@/lib/newsroom/write";
@@ -6,6 +7,12 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
 export async function POST(req: Request) {
+  // Spends money (Anthropic tokens), so it is closed in production.
+  const auth = guard(req);
+  if (!auth.ok) {
+    return Response.json({ error: auth.message }, { status: auth.status });
+  }
+
   let body: { surveyId?: string };
   try {
     body = await req.json();

@@ -1,3 +1,4 @@
+import { guard } from "@/lib/guard";
 import { fetchResults } from "@/lib/flashpoint/surveys";
 import { get, put } from "@/lib/flashpoint/store";
 
@@ -5,6 +6,12 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
 export async function POST(req: Request) {
+  // Spends money ($0.50 per call), so it is closed in production.
+  const auth = guard(req);
+  if (!auth.ok) {
+    return Response.json({ error: auth.message }, { status: auth.status });
+  }
+
   let body: { id?: string };
   try {
     body = await req.json();
