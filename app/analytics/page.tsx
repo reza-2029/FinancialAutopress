@@ -279,14 +279,6 @@ export default async function AnalyticsPage() {
             </span>
           </li>
           <li>
-            <b>Spend acquisition on {top3[0].label}.</b>
-            <span>
-              Worth {money(top3[0].revenuePerThousand)} per thousand reached. Gen Z
-              converts at the highest rate of any group and is worth the least, so treat
-              it as a cheap tier that feeds the funnel rather than a revenue target.
-            </span>
-          </li>
-          <li>
             <b>Commission for the group you are trying to win.</b>
             <span>
               Stock shocks bring in Gen Z, rate decisions bring in the over-60s, energy
