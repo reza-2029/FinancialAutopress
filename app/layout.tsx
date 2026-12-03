@@ -53,10 +53,11 @@ const globalCss = `
   .wordmark { display: inline-flex; align-items: center; gap: .7rem; color: inherit; text-decoration: none; font-family: Georgia, 'Times New Roman', serif; font-size: 1.15rem; font-weight: 700; letter-spacing: -.02em; }
   .wordmark-mark { display: grid; place-items: center; width: 2rem; height: 2rem; border: 1px solid rgba(255,255,255,.6); color: #fff; font: 700 .75rem Arial, sans-serif; letter-spacing: -.08em; }
   .nav-meta { display: flex; align-items: center; gap: 1.5rem; color: rgba(247,243,235,.65); font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; }
-  .edition-link { color: #f7f3eb; text-decoration: none; font-weight: 700; }
-  .edition-link span { color: #ef8a68; margin-left: .3rem; }
   .nav-admin { color: rgba(247,243,235,.75); text-decoration: none; border: 1px solid rgba(255,255,255,.25); padding: .3rem .6rem; font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; }
   .nav-admin:hover { color: #fff; border-color: rgba(255,255,255,.5); }
+    .wordmark { white-space: nowrap; }
+  /* The masthead repeats this line immediately below, so on a narrow
+     screen drop it rather than let it wrap the wordmark. */
   @media (max-width: 680px) { .nav-inner { padding: 1rem; } .nav-meta > span { display: none; } }
 `;
 

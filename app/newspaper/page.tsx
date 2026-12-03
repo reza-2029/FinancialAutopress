@@ -1,44 +1,12 @@
-import BarChart from "@/components/BarChart";
-import Markdown from "@/components/Markdown";
+import Link from "next/link";
 import { listArticles, type ArticleRecord } from "@/lib/newsroom/store";
-import { SAMPLE_ARTICLES, type SampleArticle } from "@/lib/newsroom/samples";
+import {
+  FEATURED_SYNTHETIC_ARTICLE,
+  SAMPLE_ARTICLES,
+  type SampleArticle,
+} from "@/lib/newsroom/samples";
 
 export const dynamic = "force-dynamic";
-
-const KIND_LABEL: Record<string, string> = {
-  single_stock_shock: "SINGLE-STOCK SHOCK",
-  index_move: "INDEX MOVE",
-  volatility_spike: "VOLATILITY SPIKE",
-  commodity_move: "COMMODITY MOVE",
-  macro_release: "MACRO RELEASE",
-  probability_shift: "PROBABILITY SHIFT",
-};
-
-/**
- * Formats a date, pinned to UTC.
- *
- * A bare "2025-01-27" parses as UTC midnight, which `toLocaleDateString` then
- * renders in the local zone — so west of Greenwich every story published a day
- * early, and the Nvidia sample claimed to have been fielded the evening BEFORE
- * the drop it surveys. The dates here are calendar days, not instants, so UTC
- * is the only reading that does not move them.
- */
-/**
- * The same, with the time of publication. Pinned to UTC for the same reason
- * and one more: this renders on the server, so a local-zone format made the
- * byline depend on where the server happened to be — localhost said 2:00 AM
- * and Vercel said 7:00 AM for one article — and would mismatch on hydration.
- */
-const fmtDateTime = (iso: string) =>
-  new Date(iso).toLocaleString("en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "UTC",
-    timeZoneName: "short",
-  });
 
 const fmtDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", {
@@ -48,142 +16,78 @@ const fmtDate = (iso: string) =>
     timeZone: "UTC",
   });
 
-/* ------------------------------------------------------------------ sample */
-
 function SampleCard({ a }: { a: SampleArticle }) {
   return (
-    <details className="card">
-      <summary>
-        <div className="card-media">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={a.hero.url} alt={a.hero.alt} loading="lazy" />
-        </div>
-        <div className="card-text">
-          <div className="kicker">
-            <span className="badge-sample">SAMPLE</span>
-            <span>
-              {KIND_LABEL[a.trigger.kind] ?? a.trigger.kind} · {a.trigger.label}{" "}
-              {a.trigger.move} · {fmtDate(a.trigger.date)}
-            </span>
-          </div>
-          <h2>{a.headline}</h2>
-          <p className="standfirst">{a.standfirst}</p>
-          <span className="more">Read the full story →</span>
-        </div>
-      </summary>
-
-      <div className="article">
-        <figure className="hero">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={a.hero.url} alt={a.hero.alt} />
-          <figcaption>
-            {a.hero.alt}. Photograph: {a.hero.credit}, {a.hero.license}.
-          </figcaption>
-        </figure>
-
-        <p className="byline">
-          By the Bellwether Desk · fielded {fmtDate(a.trigger.date)} · n=100 ·
-          trigger score {a.trigger.score}
-          {a.trigger.sigma > 0 && ` · ${a.trigger.sigma}σ`}
-        </p>
-
-        <div className="stats">
-          {a.stats.map((s) => (
-            <div className="stat" key={s.label}>
-              <div className="stat-value">{s.value}</div>
-              <div className="stat-label">{s.label}</div>
-            </div>
-          ))}
-        </div>
-
-        <BarChart chart={a.charts[0]} />
-
-        <Markdown text={a.body} />
-
-        {a.charts[1] && <BarChart chart={a.charts[1]} />}
-
-        <blockquote>
-          <p>“{a.quote.text}”</p>
-          <cite>— {a.quote.attribution}</cite>
-        </blockquote>
-
-        <details className="method">
-          <summary>Methodology</summary>
-          <p>{a.methodology}</p>
-          <p className="warn">
-            The market event above is real. <strong>The survey data is invented</strong>{" "}
-            — no survey was fielded and no respondent exists. This article is
-            demonstration content.
-          </p>
-        </details>
+    <Link href={`/newspaper/${a.slug}`} className="card card-link">
+      <div className="card-media">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={a.hero.url} alt={a.hero.alt} loading="lazy" />
       </div>
-    </details>
+      <div className="card-text">
+        <div className="kicker">{fmtDate(a.trigger.date)} · {a.trigger.label} {a.trigger.move}</div>
+        <h2>{a.headline}</h2>
+        <p className="standfirst">{a.standfirst}</p>
+        <span className="more">Open article →</span>
+      </div>
+    </Link>
   );
 }
 
-/* -------------------------------------------------------------------- real */
+const visualForArticle = (a: ArticleRecord) => {
+  const searchable = `${a.trigger?.symbol ?? ""} ${a.headline} ${a.standfirst}`.toLowerCase();
+
+  if (searchable.includes("nvidia") || searchable.includes("nvda")) {
+    return {
+      url: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80",
+      alt: "Close-up of an illuminated computer chip",
+    };
+  }
+  if (searchable.includes("fed") || searchable.includes("rate") || searchable.includes("bond")) {
+    return {
+      url: "https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=900&q=80",
+      alt: "Coins and financial charts representing monetary policy",
+    };
+  }
+  if (searchable.includes("oil") || searchable.includes("crude") || searchable.includes("energy")) {
+    return {
+      url: "https://images.unsplash.com/photo-1580674684081-7617fbf3d745?auto=format&fit=crop&w=900&q=80",
+      alt: "Industrial pipes and energy infrastructure",
+    };
+  }
+  return {
+    url: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=900&q=80",
+    alt: "Market data on a trading screen",
+  };
+};
+
+const isNvidiaStory = (a: ArticleRecord) => {
+  const searchable = `${a.trigger?.symbol ?? ""} ${a.headline} ${a.standfirst}`.toLowerCase();
+  return searchable.includes("nvidia") || searchable.includes("nvda");
+};
 
 function RealCard({ a }: { a: ArticleRecord }) {
+  const visual = visualForArticle(a);
+
   return (
-    <details className="card">
-      <summary>
-        <div className="card-text wide">
-          <div className="kicker">
-            <span className="badge-live">LIVE</span>
-            <span>
-              {a.trigger
-                ? `${KIND_LABEL[a.trigger.kind] ?? a.trigger.kind} · ${a.trigger.symbol ?? ""} ${
-                    a.trigger.percentChange !== null
-                      ? `${a.trigger.percentChange > 0 ? "+" : ""}${a.trigger.percentChange.toFixed(1)}%`
-                      : ""
-                  }`
-                : "SURVEY"}{" "}
-              · {fmtDate(a.createdAt)}
-            </span>
-          </div>
-          <h2>{a.headline}</h2>
-          {a.standfirst && <p className="standfirst">{a.standfirst}</p>}
-          <span className="more">Read the full story →</span>
-        </div>
-      </summary>
-
-      <div className="article">
-        <p className="byline">
-          By the Bellwether Desk · {fmtDateTime(a.createdAt)} · written by{" "}
-          {a.model}
-        </p>
-
-        {a.cohortFindings.length > 0 && (
-          <div className="findings">
-            <div className="findings-head">WHAT EACH GROUP SAID</div>
-            {a.cohortFindings.map((f, i) => (
-              <div key={i}>
-                <strong>{f.cohort}</strong> — {f.finding}
-                {typeof f.n === "number" && <span className="muted"> (n={f.n})</span>}
-              </div>
-            ))}
-          </div>
-        )}
-
-        <Markdown text={a.bodyMarkdown} />
-
-        {a.methodology && (
-          <details className="method">
-            <summary>Methodology</summary>
-            <p>{a.methodology}</p>
-            {a.question && (
-              <p>
-                <em>Research brief:</em> {a.question}
-              </p>
-            )}
-          </details>
-        )}
+    <Link href={`/newspaper/${a.id}`} className="card card-link">
+      <div className="card-media">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={visual.url} alt={visual.alt} loading="lazy" />
       </div>
-    </details>
+      <div className="card-text wide">
+        <div className="kicker">
+          {fmtDate(a.createdAt)} · {a.trigger?.symbol ?? "Survey"}{" "}
+          {a.trigger?.percentChange !== null && a.trigger?.percentChange !== undefined
+            ? `${a.trigger.percentChange > 0 ? "+" : ""}${a.trigger.percentChange.toFixed(1)}%`
+            : ""}
+        </div>
+        <h2>{a.headline}</h2>
+        {a.standfirst && <p className="standfirst">{a.standfirst}</p>}
+        <span className="more">Open article →</span>
+      </div>
+    </Link>
   );
 }
-
-/* -------------------------------------------------------------------- page */
 
 export default async function Newspaper() {
   let real: ArticleRecord[] = [];
@@ -198,77 +102,41 @@ export default async function Newspaper() {
     <main className="newspaper-page">
       <style>{`
         .newspaper-page { max-width: 1180px; margin: 0 auto; padding: 3.5rem 1.5rem 0; }
-        .masthead { display: flex; align-items: end; justify-content: space-between; gap: 2rem; border-bottom: 1px solid var(--fg); padding-bottom: 1.5rem; }
-        .masthead-copy { max-width: 680px; }
-        .eyebrow { color: var(--accent); font-size: .68rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; margin: 0 0 .8rem; }
-        .masthead h1 { color: var(--navy); font: 700 clamp(3rem, 8vw, 6.2rem)/.86 Georgia, 'Times New Roman', serif; letter-spacing: -.065em; margin: 0; }
-        .masthead p { color: var(--muted); font-size: 1rem; line-height: 1.5; max-width: 530px; margin: 1.2rem 0 0; }
-        .edition-stamp { border-top: 3px solid var(--accent); color: var(--muted); font-size: .68rem; letter-spacing: .11em; line-height: 1.7; min-width: 150px; padding-top: .6rem; text-align: right; text-transform: uppercase; }
-        .edition-stamp strong { color: var(--fg); display: block; font-size: .75rem; }
+        .masthead { border-bottom: 1px solid var(--fg); padding-bottom: 1.5rem; position: relative; text-align: center; }
+        .masthead-copy { margin: 0 auto; }
+        /* nowrap keeps it one line; the vw term shrinks the type on narrow
+           screens instead of letting it overflow the page. */
+        .masthead h1 { color: var(--navy); font: 700 clamp(1.7rem, 8.6vw, 6.6rem)/1 Georgia, 'Times New Roman', serif; letter-spacing: -.055em; margin: 0; white-space: nowrap; }
+        .eyebrow { color: var(--accent); font-size: clamp(.78rem, 1.5vw, 1.08rem); font-weight: 700; letter-spacing: .2em; margin: 1rem 0 0; text-transform: uppercase; }
         .section-head { align-items: center; color: var(--navy); display: flex; font-size: .7rem; font-weight: 700; gap: .8rem; letter-spacing: .15em; margin: 3.4rem 0 1rem; text-transform: uppercase; }
         .section-head::after { background: var(--line); content: ''; flex: 1; height: 1px; }
         .card { background: var(--panel); border: 1px solid var(--line); border-radius: 3px; box-shadow: 0 8px 20px rgba(24,33,43,.035); margin-bottom: 1rem; overflow: hidden; transition: border-color .2s, box-shadow .2s; }
-        .card:hover { border-color: #a9a095; box-shadow: 0 12px 30px rgba(24,33,43,.08); }
-        .card[open] { background: var(--panel); border-color: var(--navy); }
-        .card > summary { cursor: pointer; display: flex; gap: 1.5rem; list-style: none; padding: 1.3rem; align-items: flex-start; }
-        .card > summary::-webkit-details-marker { display: none; }
-        .card > summary:hover { background: #f7f3ec; }
+        .card-link { color: inherit; display: flex; gap: 1.5rem; padding: 1.3rem; text-decoration: none; }
+        .card:hover { background: #f7f3ec; border-color: #a9a095; box-shadow: 0 12px 30px rgba(24,33,43,.08); }
         .card-media { flex: 0 0 220px; }
-        .card-media img { width: 220px; height: 142px; object-fit: cover; border-radius: 2px; display: block; filter: saturate(.85); }
+        .card-media img { border-radius: 2px; display: block; filter: saturate(.85); height: 142px; object-fit: cover; width: 220px; }
         .card-text { flex: 1; min-width: 0; }
         .card-text.wide { flex: 1 1 100%; }
         .card h2 { color: var(--navy); font: 700 clamp(1.45rem, 2.5vw, 2.1rem)/1.08 Georgia, 'Times New Roman', serif; letter-spacing: -.03em; margin: .5rem 0 .6rem; }
         .standfirst { color: #4d5559; font-size: .95rem; line-height: 1.5; margin: 0 0 .7rem; max-width: 760px; }
-        .more { color: var(--accent); font-size: .73rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-        .card[open] .more { display: none; }
-        .kicker { align-items: center; color: var(--muted); display: flex; flex-wrap: wrap; font-size: .67rem; font-weight: 700; gap: .55rem; letter-spacing: .1em; text-transform: uppercase; }
-        .badge-sample, .badge-live { border-radius: 2px; color: #fff; font-size: .62rem; font-weight: 700; letter-spacing: .1em; padding: .18rem .42rem; }
-        .badge-sample { background: #7b827e; }
-        .badge-live { background: #26805a; }
-        .article { border-top: 1px solid var(--line); margin: 0 1.3rem; padding: 1.3rem 0 1.8rem; max-width: 820px; }
-        .hero img { width: 100%; border-radius: 2px; display: block; }
-        .hero { margin: 0 0 .5rem; }
-        .hero figcaption { color: var(--muted); font-size: .7rem; margin-top: .4rem; }
-        .byline { color: var(--muted); font-size: .73rem; margin: .9rem 0 1.4rem; }
-        .stats { border-bottom: 1px solid var(--line); border-top: 1px solid var(--line); display: flex; gap: 0; flex-wrap: wrap; margin: 0 0 1.6rem; padding: 1rem 0; }
-        .stat { border-left: 2px solid var(--accent); flex: 1 1 150px; padding: 0 .8rem; }
-        .stat-value { color: var(--navy); font: 700 1.8rem/1 Georgia, 'Times New Roman', serif; font-variant-numeric: tabular-nums; }
-        .stat-label { color: var(--muted); font-size: .74rem; line-height: 1.35; margin-top: .25rem; }
-        .article h2 { color: var(--navy); font: 700 1.35rem/1.15 Georgia, 'Times New Roman', serif; margin: 2rem 0 .7rem; }
-        .article p { color: #30383d; font-family: Georgia, 'Times New Roman', serif; font-size: 1.03rem; line-height: 1.7; }
-        blockquote { border-left: 3px solid var(--accent); margin: 1.8rem 0; padding: 0 0 0 1.1rem; }
-        blockquote p { color: var(--navy); font-size: 1.2rem; line-height: 1.4; margin: 0 0 .4rem; }
-        blockquote cite { color: var(--muted); font: .78rem Arial, sans-serif; }
-        .findings { background: #f4f0e8; border: 1px solid var(--line); border-radius: 2px; font-family: Arial, sans-serif; font-size: .87rem; margin-bottom: 1.4rem; padding: 1rem; }
-        .findings-head { color: var(--muted); font-size: .67rem; font-weight: 700; letter-spacing: .12em; margin-bottom: .55rem; }
-        .findings div { margin-bottom: .3rem; }
-        .muted { color: var(--muted); }
-        .method { border-top: 1px solid var(--line); margin-top: 1.8rem; padding-top: .9rem; }
-        .method summary { color: var(--muted); cursor: pointer; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-        .method p { color: var(--muted); font: .8rem/1.5 Arial, sans-serif; }
-        .method .warn { color: var(--danger); }
+        .kicker { color: var(--muted); display: flex; flex-wrap: wrap; font-size: .67rem; font-weight: 700; gap: .55rem; letter-spacing: .1em; text-transform: uppercase; }
+        .more { color: var(--accent); display: inline-block; font-size: .73rem; font-weight: 700; letter-spacing: .08em; margin-top: .3rem; text-transform: uppercase; }
         .site-footer { border-top: 1px solid var(--fg); color: var(--muted); display: flex; font-size: .7rem; justify-content: space-between; letter-spacing: .08em; margin-top: 4.5rem; padding: 1.3rem 0 2rem; text-transform: uppercase; }
         @media (max-width: 560px) {
           .newspaper-page { padding: 2.5rem 1rem 0; }
-          .masthead { align-items: start; flex-direction: column; }
-          .edition-stamp { text-align: left; }
-          .card > summary { flex-direction: column; }
+          .card-link { flex-direction: column; }
           .card-media, .card-media img { width: 100%; }
           .card-media { flex-basis: auto; }
           .card-media img { height: 190px; }
-          .article { margin: 0 1rem; }
-          .stat { flex-basis: 45%; margin-bottom: .7rem; }
           .site-footer { align-items: start; flex-direction: column; gap: .45rem; }
         }
       `}</style>
 
       <header className="masthead">
         <div className="masthead-copy">
-          <p className="eyebrow">The daily market intelligence paper</p>
-          <h1>Financial<br />Autopress</h1>
-          <p>Every story is built on a survey. Market events become questions, and the numbers decide the headline.</p>
+          <h1>Financial Autopress</h1>
+          <p className="eyebrow">The autonomous market intelligence paper</p>
         </div>
-        <div className="edition-stamp"><strong>Edition 01</strong>Independent<br />Investor intelligence</div>
       </header>
 
       {error && (
@@ -279,19 +147,36 @@ export default async function Newspaper() {
 
       {real.length > 0 && (
         <>
-          <div className="section-head">Published from live surveys</div>
-          {real.map((a) => (
-            <RealCard key={a.id} a={a} />
-          ))}
+          <div className="section-head">Latest reporting</div>
+          {(() => {
+            let nvidiaCount = 0;
+            let insertedSynthetic = false;
+            const cards = real.flatMap((a) => {
+              if (isNvidiaStory(a)) {
+                nvidiaCount += 1;
+                if (nvidiaCount === 1) {
+                  insertedSynthetic = true;
+                  return [
+                    <RealCard key={a.id} a={a} />,
+                    <SampleCard key={FEATURED_SYNTHETIC_ARTICLE.slug} a={FEATURED_SYNTHETIC_ARTICLE} />,
+                  ];
+                }
+                if (nvidiaCount === 2) return [];
+              }
+              return [<RealCard key={a.id} a={a} />];
+            });
+            if (!insertedSynthetic) {
+              cards.push(<SampleCard key={FEATURED_SYNTHETIC_ARTICLE.slug} a={FEATURED_SYNTHETIC_ARTICLE} />);
+            }
+            return cards;
+          })()}
         </>
       )}
 
-      <div className="section-head">
-        Sample stories — real market events, invented survey data
-      </div>
-      {SAMPLE_ARTICLES.map((a) => (
-        <SampleCard key={a.slug} a={a} />
-      ))}
+      <div className="section-head">Selected stories</div>
+      {SAMPLE_ARTICLES
+        .filter((a) => a.slug !== FEATURED_SYNTHETIC_ARTICLE.slug)
+        .map((a) => <SampleCard key={a.slug} a={a} />)}
 
       <footer className="site-footer">
         <span>Financial Autopress</span>

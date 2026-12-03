@@ -471,3 +471,93 @@ That is worth remembering whenever a rate decision is reported as simply good or
       "n=100, fielded 18 September 2024, 15:00–19:30 ET, opt-in panel of self-identified active investors; 51 under 35 and 49 aged 55 and over by quota. Percentages are of each cohort where cohorts are shown, otherwise of the full sample. The 34-point gap on the personal-impact question is significant at p<0.01 by chi-square.",
   },
 ];
+
+/** A static demonstration story for the front page. It never enters the trigger or Flashpoint pipeline. */
+export const FEATURED_SYNTHETIC_ARTICLE: SampleArticle = {
+  slug: "spotify-price-hike-gen-z-older-investors-2025-06-13",
+  trigger: {
+    date: "2025-06-13",
+    kind: "single_stock_shock",
+    symbol: "SPOT",
+    label: "Spotify Premium",
+    move: "+11.0%",
+    sigma: 3.4,
+    score: 86,
+  },
+  headline: "Gen Z cancelled the price hike. Older investors called it proof of pricing power.",
+  standfirst:
+    "Spotify shares jumped 11% after a surprise Premium price increase. In a fictional 150-person panel, younger respondents saw a breaking point for subscriptions while older investors saw a company finally charging what its product is worth.",
+  hero: {
+    url: "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=1600&q=80",
+    alt: "A concert crowd under bright stage lights",
+    credit: "Unsplash",
+    license: "Unsplash License",
+  },
+  stats: [
+    { value: "62%", label: "of Gen Z respondents would cancel or downgrade" },
+    { value: "18%", label: "of respondents 55+ would do the same" },
+    { value: "39pt", label: "the age gap on subscription fatigue" },
+  ],
+  charts: [
+    {
+      title: "The price hike crossed a generational line",
+      question: "What would you do after Spotify raises its Premium price?",
+      kind: "cohort",
+      series: ["Gen Z", "55 and over"],
+      rows: [
+        { label: "Cancel or downgrade", values: [62, 18] },
+        { label: "Keep the subscription", values: [19, 54] },
+        { label: "Wait and see", values: [14, 21] },
+        { label: "Switch to another service", values: [5, 7] },
+      ],
+      unit: "%",
+      note: "Gen Z: n=75. 55 and over: n=75. Synthetic demonstration data.",
+    },
+    {
+      title: "One stock move, two readings",
+      question: "What does the price increase say about Spotify?",
+      kind: "cohort",
+      series: ["Gen Z", "55 and over"],
+      rows: [
+        { label: "The service is testing its limit", values: [56, 18] },
+        { label: "Pricing power is improving", values: [18, 57] },
+        { label: "A sign of a stronger product", values: [16, 19] },
+        { label: "Too early to tell", values: [10, 6] },
+      ],
+      unit: "%",
+      note: "Synthetic demonstration data; percentages are within each age group.",
+    },
+  ],
+  body: `
+On **13 June 2025**, Spotify announced a surprise increase to its Premium plan in the United States. The stock rose **11%** as investors focused on revenue per subscriber. The fictional panel we built for this demonstration did not see one event.
+
+It saw two: a monthly bill becoming harder to justify, and a company finally behaving like it has a product people will pay to keep.
+
+## The cancellation threshold is young
+
+**62% of the Gen Z group said they would cancel or downgrade.** Among respondents aged 55 and over, only 18% said the same. The younger group was not rejecting music streaming. It was rejecting another small recurring charge in a budget already full of them.
+
+Among Gen Z respondents, the most common explanation was subscription fatigue: 56% said the price increase suggested Spotify was testing how much it could take before users left. Only 18% of the older group read it that way.
+
+## Older investors saw a business getting serious
+
+The older group read the same announcement as a sign of pricing power. **57% said the increase showed Spotify could charge more without damaging the business.** Just 18% of Gen Z respondents agreed.
+
+That difference tracks a familiar divide in household economics. Younger respondents described the decision as a consumer choice they could reverse this month. Older respondents described it as an investor signal about retention, margins and the value of a global catalog.
+
+## The product is not the argument
+
+The two groups did agree on one thing: they liked Spotify. Only 14% of Gen Z and 9% of older respondents called the product worse than a year ago. The disagreement was about whether liking a product creates an obligation to keep paying for it.
+
+That is the useful distinction in this fictional survey. The younger group treated loyalty as conditional. The older group treated loyalty as evidence of a durable business.
+
+## What the market may be missing
+
+A price increase can be good news for a company and bad news for the people who made it valuable. The stock chart captures the first half of that sentence. A generational split captures the second.
+
+This is synthetic research, not a real survey. But it illustrates why a single market reaction can hide very different consumer realities—and why the next question after a price-moving announcement should be: **who is still willing to pay?**
+`,
+  quote: { text: "", attribution: "" },
+  methodology:
+    "Synthetic demonstration panel of 150 fictional respondents, split evenly between Gen Z (ages 18–28) and respondents aged 55 and over. The scenario, responses and percentages are invented for product demonstration; no survey was fielded and no respondent exists.",
+};
