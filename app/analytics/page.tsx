@@ -239,14 +239,6 @@ export default async function AnalyticsPage() {
             </span>
           </li>
           <li>
-            <b>Commission for the group you are trying to win.</b>
-            <span>
-              Stock shocks bring in Gen Z, rate decisions bring in the over-60s, energy
-              prices reach low-income households. The newsroom can be pointed at whichever
-              group it needs next.
-            </span>
-          </li>
-          <li>
             <b>Answer the objection people actually give.</b>
             <span>
               The reason named most often by readers at risk of leaving is &ldquo;
