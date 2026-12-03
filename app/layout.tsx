@@ -5,7 +5,18 @@ import { clerkConfigured } from "@/lib/clerk-config";
 
 export const metadata: Metadata = {
   title: "Financial Autopress",
+  applicationName: "Financial Autopress",
   description: "Independent market intelligence, built from live investor surveys.",
+  openGraph: {
+    title: "Financial Autopress",
+    description: "The autonomous market intelligence paper.",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "Financial Autopress",
+    description: "The autonomous market intelligence paper.",
+  },
 };
 
 /**

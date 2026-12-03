@@ -53,7 +53,7 @@ function SampleCard({ a }: { a: SampleArticle }) {
         </figure>
 
         <p className="byline">
-          By the Bellwether Desk · fielded {fmtDate(a.trigger.date)} · n=100 ·
+          By the Financial Autopress Desk · fielded {fmtDate(a.trigger.date)} · n=100 ·
           trigger score {a.trigger.score}
           {a.trigger.sigma > 0 && ` · ${a.trigger.sigma}σ`}
         </p>
@@ -120,7 +120,7 @@ function RealCard({ a }: { a: ArticleRecord }) {
 
       <div className="article">
         <p className="byline">
-          By the Bellwether Desk · {new Date(a.createdAt).toLocaleString()} · written
+          By the Financial Autopress Desk · {new Date(a.createdAt).toLocaleString()} · written
           by {a.model}
         </p>
 
@@ -241,7 +241,7 @@ export default async function Newspaper() {
       `}</style>
 
       <header className="masthead">
-        <h1>Bellwether</h1>
+        <h1>Financial Autopress</h1>
         <p>
           Every story is built on a survey. A market event fires, we field it, the
           numbers decide the headline.

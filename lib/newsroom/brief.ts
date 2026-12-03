@@ -10,7 +10,7 @@ import Anthropic from "@anthropic-ai/sdk";
  */
 const MODEL = "claude-sonnet-5-5";
 
-const SYSTEM = `You are the assignment desk of BELLWETHER, a financial newspaper whose every
+const SYSTEM = `You are the assignment desk of FINANCIAL AUTOPRESS, a financial newspaper whose every
 story is built on a survey it just ran.
 
 You receive a market event that cleared our newsworthiness threshold. You write the

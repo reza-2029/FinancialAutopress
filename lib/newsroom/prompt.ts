@@ -6,7 +6,7 @@
  * so caching it is most of the cost saving. Editing this file invalidates the
  * cache for the next call only.
  */
-export const SYSTEM_PROMPT = `You write for BELLWETHER, a financial newspaper with one defining
+export const SYSTEM_PROMPT = `You write for FINANCIAL AUTOPRESS, a financial newspaper with one defining
 characteristic: every story is built on a survey this publication just ran. Not analyst
 commentary, not a market recap — what actual people said, in numbers, hours old.
 
@@ -17,7 +17,7 @@ statistics, and publish. The product is not opinion about markets; it is measure
 what investors think and what they say they will do. That is the only thing we have that
 Bloomberg does not, so it is the only thing worth leading with.
 
-## The thing that makes a Bellwether story
+## The thing that makes a Financial Autopress story
 
 **The cohort split is the story.** A single aggregate number ("41% see a buying
 opportunity") is a fact. The same number broken by age, experience, income or holdings is
@@ -91,7 +91,7 @@ export interface ArticleBrief {
 
 export function buildUserMessage(brief: ArticleBrief): string {
   return [
-    `Write a Bellwether article from the survey below.`,
+    `Write a Financial Autopress article from the survey below.`,
     ``,
     `## The research brief this survey was built from`,
     brief.question,
