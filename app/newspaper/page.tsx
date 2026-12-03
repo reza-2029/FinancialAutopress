@@ -23,6 +23,23 @@ const KIND_LABEL: Record<string, string> = {
  * the drop it surveys. The dates here are calendar days, not instants, so UTC
  * is the only reading that does not move them.
  */
+/**
+ * The same, with the time of publication. Pinned to UTC for the same reason
+ * and one more: this renders on the server, so a local-zone format made the
+ * byline depend on where the server happened to be — localhost said 2:00 AM
+ * and Vercel said 7:00 AM for one article — and would mismatch on hydration.
+ */
+const fmtDateTime = (iso: string) =>
+  new Date(iso).toLocaleString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "UTC",
+    timeZoneName: "short",
+  });
+
 const fmtDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", {
     day: "numeric",
@@ -132,8 +149,8 @@ function RealCard({ a }: { a: ArticleRecord }) {
 
       <div className="article">
         <p className="byline">
-          By the Bellwether Desk · {new Date(a.createdAt).toLocaleString()} · written
-          by {a.model}
+          By the Bellwether Desk · {fmtDateTime(a.createdAt)} · written by{" "}
+          {a.model}
         </p>
 
         {a.cohortFindings.length > 0 && (
