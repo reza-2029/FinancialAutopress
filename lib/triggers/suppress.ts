@@ -25,6 +25,15 @@ export interface SuppressOptions {
    */
   bypassMarketHours?: boolean;
   config?: TriggerConfig;
+  /**
+   * A uniform draw in [0,1) deciding whether a sub-threshold candidate is
+   * explored. Injected rather than drawn here so the function stays pure and
+   * the tests stay deterministic; the poller passes Math.random().
+   *
+   * Omitted, no exploration happens — a backtest replaying history must not
+   * invent events that never fired.
+   */
+  explorationRoll?: number;
 }
 
 /**
@@ -63,8 +72,25 @@ export function suppress(
   //    ethics rule: we do not publish survey sentiment about thin tickers.
   if (w.tier > cfg.minTier) return hit("tier_floor");
 
-  // 4. Not newsworthy enough.
-  if (s.score < cfg.scoreThreshold) return hit("below_threshold");
+  // 4. Not newsworthy enough — unless this is the exploration slot.
+  //
+  //    The learner only ever observes events this threshold already approved,
+  //    so it can never discover that a topic it keeps suppressing would have
+  //    produced a good story. The training set is censored by the very rule it
+  //    exists to improve. One survey a week fired from just below the cut is
+  //    the fix: unbiased evidence, bounded spend.
+  let isExploration = false;
+  if (s.score < cfg.scoreThreshold) {
+    const eligible =
+      cfg.learningEnabled &&
+      opts.explorationRoll !== undefined &&
+      cfg.explorationPerWeek > 0 &&
+      h.exploredThisWeek < cfg.explorationPerWeek &&
+      s.score >= cfg.explorationFloor &&
+      opts.explorationRoll < cfg.explorationRate;
+    if (!eligible) return hit("below_threshold");
+    isExploration = true;
+  }
 
   // 5. One story per symbol per cooldown — otherwise a three-day selloff
   //    fires three near-identical surveys.
@@ -93,5 +119,5 @@ export function suppress(
   if (h.firedToday >= cfg.dailyCap) return hit("daily_cap");
   if (h.unpublishedCount >= cfg.concurrencyCap) return hit("concurrency");
 
-  return { suppressed: false };
+  return { suppressed: false, isExploration };
 }

@@ -33,6 +33,7 @@ export function hist(over: Partial<History> = {}): History {
     lastEventAtForSector: null,
     firedToday: 0,
     unpublishedCount: 0,
+    exploredThisWeek: 0,
     ...over,
   };
 }

@@ -56,6 +56,11 @@ export interface History {
   firedToday: number;
   /** Events claimed/surveying but not yet published. */
   unpublishedCount: number;
+  /**
+   * Events fired through the exploration slot in the last 7 days. Bounds what
+   * the deliberately-unbiased sampling is allowed to spend.
+   */
+  exploredThisWeek: number;
 }
 
 export interface ScoreComponents {
@@ -64,6 +69,13 @@ export interface ScoreComponents {
   novelty: number;
   opinionGap: number;
   direction: number;
+  /**
+   * What the yield learner added to (or took off) the hand-set tier salience.
+   * Recorded separately so `candidate_events.components` always shows both the
+   * prior and the correction — you can see what the system has learned, and
+   * reconstruct the unlearned score by subtracting it.
+   */
+  salienceAdjustment: number;
 }
 
 export interface Scored {
@@ -87,4 +99,10 @@ export type SuppressionReason =
 export interface SuppressionResult {
   suppressed: boolean;
   reason?: SuppressionReason;
+  /**
+   * True when this fired from the exploration slot despite scoring below the
+   * cut. Recorded on the event, because these are the only observations the
+   * learner has that its own threshold did not pre-approve.
+   */
+  isExploration?: boolean;
 }

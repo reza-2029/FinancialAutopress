@@ -82,6 +82,7 @@ export async function emitEvent(
   w: WatchlistEntry,
   s: Scored,
   isSimulated: boolean,
+  isExploration = false,
 ): Promise<string> {
   const { data, error } = await sb
     .from("events")
@@ -108,6 +109,7 @@ export async function emitEvent(
       survey_angle: surveyAngle(o, w, s.kind, s.sigma),
       status: "new",
       is_simulated: isSimulated,
+      is_exploration: isExploration,
     })
     .select("id")
     .single();

@@ -8,6 +8,7 @@ interface EventRow {
   asset_class: string | null;
   created_at: string;
   status: string;
+  is_exploration: boolean | null;
 }
 
 interface ObsRow {
@@ -39,9 +40,10 @@ export interface TriggerContext {
    * together — exactly what sector dedup exists to prevent — because every
    * symbol read the same stale snapshot.
    */
-  noteFired(w: WatchlistEntry, at: Date): void;
+  noteFired(w: WatchlistEntry, at: Date, wasExploration?: boolean): void;
   readonly firedToday: number;
   readonly unpublishedCount: number;
+  readonly exploredThisWeek: number;
 }
 
 export async function loadContext(
@@ -54,7 +56,7 @@ export async function loadContext(
   const [eventsRes, obsRes] = await Promise.all([
     sb
       .from("events")
-      .select("symbol, sector, asset_class, created_at, status")
+      .select("symbol, sector, asset_class, created_at, status, is_exploration")
       .gte("created_at", since30)
       .order("created_at", { ascending: false }),
     sb
@@ -80,6 +82,13 @@ export async function loadContext(
   // we have committed to, and the concurrency cap is a money guard.
   let unpublishedCount = events.filter((e) =>
     ["new", "claimed", "surveying"].includes(e.status),
+  ).length;
+
+  // Rolling 7 days, not calendar week: a Sunday-night budget reset would let
+  // two exploration surveys fire within hours of each other.
+  const weekAgo = now.getTime() - 7 * DAY_MS;
+  let exploredThisWeek = events.filter(
+    (e) => e.is_exploration && new Date(e.created_at).getTime() >= weekAgo,
   ).length;
 
   // Rows arrive newest-first, so the first hit per key is the most recent.
@@ -136,10 +145,14 @@ export async function loadContext(
     get unpublishedCount() {
       return unpublishedCount;
     },
+    get exploredThisWeek() {
+      return exploredThisWeek;
+    },
 
-    noteFired(w: WatchlistEntry, at: Date) {
+    noteFired(w: WatchlistEntry, at: Date, wasExploration = false) {
       firedToday += 1;
       unpublishedCount += 1;
+      if (wasExploration) exploredThisWeek += 1;
       lastBySymbol.set(w.symbol, at);
       lastByClass.set(w.assetClass, at);
       if (w.sector) lastBySector.set(w.sector, at);
@@ -157,6 +170,7 @@ export async function loadContext(
         lastEventAtForSector: w.sector ? (lastBySector.get(w.sector) ?? null) : null,
         firedToday,
         unpublishedCount,
+        exploredThisWeek,
       };
     },
 

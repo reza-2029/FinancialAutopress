@@ -123,6 +123,9 @@ export function backtest(
         lastEventAtForSymbol: lastBySymbol.get(w.symbol) ?? null,
         lastEventAtForClass: lastByClass.get(w.assetClass) ?? null,
         lastEventAtForSector: w.sector ? (lastBySector.get(w.sector) ?? null) : null,
+        // A backtest replays what did happen; it must never invent exploration
+        // events, so the budget always reads as already spent.
+        exploredThisWeek: Number.POSITIVE_INFINITY,
         firedToday,
         unpublishedCount: 0, // see the modelling note above
       };

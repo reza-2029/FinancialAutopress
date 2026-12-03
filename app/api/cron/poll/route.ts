@@ -1,4 +1,5 @@
 import { authorizeCron } from "@/lib/cron-auth";
+import { loadSalienceModel } from "@/lib/learning/store";
 import { loadContext } from "@/lib/triggers/context";
 import { sweepPredictionMarkets } from "@/lib/triggers/predictions";
 import { fetchQuotes } from "@/lib/triggers/finnhub";
@@ -55,6 +56,9 @@ export async function POST(req: Request) {
       : { quotes: [], apiCalls: 0, rateLimitRemaining: null };
 
     const ctx = await loadContext(sb, now);
+    // One query per sweep, not per symbol. Falls back to the hand-set tiers if
+    // there is no yield history yet.
+    const model = await loadSalienceModel(sb, now);
 
     const fired: { symbol: string; score: number; eventId: string }[] = [];
     const errors: { symbol: string; error: string }[] = [];
@@ -80,6 +84,8 @@ export async function POST(req: Request) {
       const result = await evaluate(sb, q.observation!, w, ctx, {
         now,
         bypassMarketHours: force,
+        model,
+        allowExploration: true,
       });
       candidates += 1;
       if (result.eventId) {

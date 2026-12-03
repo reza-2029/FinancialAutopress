@@ -4,8 +4,8 @@ import Nav from "@/components/Nav";
 import { clerkConfigured } from "@/lib/clerk-config";
 
 export const metadata: Metadata = {
-  title: "Bellwether",
-  description: "Survey questions fielded by Flashpoint.AI, with results on the page.",
+  title: "Financial Autopress",
+  description: "Independent market intelligence, built from live investor surveys.",
 };
 
 /**
@@ -19,25 +19,14 @@ export const metadata: Metadata = {
 const globalCss = `
   :root {
     color-scheme: light;
-    --bg: #ffffff;
-    --fg: #16181d;
-    --line: #d8d8d8;
-    --panel: #fafafa;
-    --muted: #5c6370;
-    --accent: #1a5fb4;
-    --danger: #c01c28;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      color-scheme: dark;
-      --bg: #0e0f11;
-      --fg: #eceef2;
-      --line: #2e3238;
-      --panel: #17191d;
-      --muted: #9aa1ad;
-      --accent: #78aeed;
-      --danger: #ff7b72;
-    }
+    --bg: #f4f1ea;
+    --fg: #18212b;
+    --line: #d6d1c7;
+    --panel: #fbfaf7;
+    --muted: #6d726e;
+    --accent: #d4512b;
+    --navy: #13283a;
+    --danger: #b43b33;
   }
   :root[data-theme="dark"] {
     color-scheme: dark;
@@ -54,14 +43,21 @@ const globalCss = `
   body {
     background: var(--bg);
     color: var(--fg);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    max-width: 820px;
-    margin: 0 auto;
-    padding: 3rem 1rem;
-    line-height: 1.6;
+    font-family: Arial, Helvetica, sans-serif;
+    margin: 0;
+    line-height: 1.55;
   }
-  @media (max-width: 640px) { body { padding: 2rem 1rem; } }
-  a { color: var(--accent); }
+  a { color: inherit; }
+  .site-nav { background: var(--navy); color: #f7f3eb; }
+  .nav-inner { max-width: 1180px; margin: 0 auto; padding: 1.15rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
+  .wordmark { display: inline-flex; align-items: center; gap: .7rem; color: inherit; text-decoration: none; font-family: Georgia, 'Times New Roman', serif; font-size: 1.15rem; font-weight: 700; letter-spacing: -.02em; }
+  .wordmark-mark { display: grid; place-items: center; width: 2rem; height: 2rem; border: 1px solid rgba(255,255,255,.6); color: #fff; font: 700 .75rem Arial, sans-serif; letter-spacing: -.08em; }
+  .nav-meta { display: flex; align-items: center; gap: 1.5rem; color: rgba(247,243,235,.65); font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; }
+  .edition-link { color: #f7f3eb; text-decoration: none; font-weight: 700; }
+  .edition-link span { color: #ef8a68; margin-left: .3rem; }
+  .nav-admin { color: rgba(247,243,235,.75); text-decoration: none; border: 1px solid rgba(255,255,255,.25); padding: .3rem .6rem; font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; }
+  .nav-admin:hover { color: #fff; border-color: rgba(255,255,255,.5); }
+  @media (max-width: 680px) { .nav-inner { padding: 1rem; } .nav-meta > span { display: none; } }
 `;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
