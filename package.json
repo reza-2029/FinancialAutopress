@@ -12,7 +12,8 @@
     "backtest": "tsx scripts/backtest.ts",
     "poll": "tsx scripts/poll-once.ts",
     "nightly": "tsx scripts/nightly-once.ts",
-    "story": "tsx scripts/synthetic-story.ts"
+    "story": "tsx scripts/synthetic-story.ts",
+    "yield": "tsx scripts/yield-report.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",

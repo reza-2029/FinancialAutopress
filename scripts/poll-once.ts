@@ -8,6 +8,7 @@
  */
 import "./load-env";
 import { createClient } from "@supabase/supabase-js";
+import { loadSalienceModel } from "../lib/learning/store";
 import { loadContext } from "../lib/triggers/context";
 import { sweepPredictionMarkets } from "../lib/triggers/predictions";
 import { fetchQuotes } from "../lib/triggers/finnhub";
@@ -63,6 +64,11 @@ async function main() {
 
   const bySymbol = new Map(quotable.map((w) => [w.symbol, w]));
   const ctx = await loadContext(sb, now);
+  const model = await loadSalienceModel(sb, now);
+  console.log(
+    `\nLearner: ${model.effectiveN} effective observations ` +
+      `(${model.explorationN} exploratory), global mean yield ${model.globalMean}`,
+  );
 
   const usable = quotes
     .filter((q) => q.observation)
@@ -80,6 +86,8 @@ async function main() {
     const r = await evaluate(sb, q.observation!, w, ctx, {
       now,
       bypassMarketHours: force,
+      model,
+      allowExploration: true,
     });
     const move = `${q.observation!.percentChange >= 0 ? "+" : ""}${q.observation!.percentChange.toFixed(2)}%`;
     const outcome = r.eventId ? `FIRED ${r.eventId.slice(0, 8)}` : (r.suppression.reason ?? "");

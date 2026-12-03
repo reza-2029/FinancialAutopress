@@ -332,9 +332,17 @@ export async function fetchResults(
   const out = await callTool(session, "tool_survey", {
     brief:
       `For survey ${surveyId}: how many responses have been collected so far, ` +
-      `and what is the answer distribution for its question? Give counts and ` +
+      `and what is the answer distribution for each question? Give counts and ` +
       `percentages for each answer option, and quote any open-text answers ` +
-      `verbatim. If there are no responses yet, say so plainly.`,
+      `verbatim.\n\n` +
+      `Then, for every opinion question, also give a CROSSTAB against each ` +
+      `demographic question in the survey — age bracket, years investing, and ` +
+      `occupation or industry if collected. Present each crosstab as its own ` +
+      `markdown table with cohorts as columns and answer options as rows, ` +
+      `using RAW COUNTS, not percentages, and show the base size of every ` +
+      `cohort. Where a cohort has too few respondents to report, say so ` +
+      `rather than omitting it.\n\n` +
+      `If there are no responses yet, say so plainly.`,
     survey_id: surveyId,
     ...(conversationId ? { conversation_id: conversationId } : {}),
   });

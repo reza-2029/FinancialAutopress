@@ -6,6 +6,7 @@ import {
   recordCandidate,
   shouldRecordCandidate,
 } from "./emit";
+import { inertSalienceModel, type SalienceModel } from "@/lib/learning/salience";
 import { defaultConfig } from "./config";
 import { scoreEvent } from "./score";
 import { suppress } from "./suppress";
@@ -31,6 +32,17 @@ export interface EvaluateOptions {
   bypassMarketHours?: boolean;
   /** False for backtests, which must never write observations. */
   persist?: boolean;
+  /**
+   * The yield learner. Omitted, the scorer uses the hand-set tiers alone.
+   * Loaded once per sweep by the caller, not once per symbol.
+   */
+  model?: SalienceModel;
+  /**
+   * Allow the exploration slot to fire a sub-threshold event. Off by default,
+   * and off for the simulate endpoint — a demo should show the real threshold
+   * doing its job, not a coin flip.
+   */
+  allowExploration?: boolean;
 }
 
 /**
@@ -65,10 +77,11 @@ export async function evaluate(
   if (persist) await persistObservation(sb, o);
 
   const history = ctx.historyFor(w, o.percentChange);
-  const scored = scoreEvent(o, w, history);
+  const scored = scoreEvent(o, w, history, { model: opts.model ?? inertSalienceModel });
   const suppression = suppress(o, w, history, scored, {
     now,
     bypassMarketHours: opts.bypassMarketHours ?? false,
+    ...(opts.allowExploration ? { explorationRoll: Math.random() } : {}),
   });
 
   if (
@@ -86,8 +99,9 @@ export async function evaluate(
     return { symbol: w.symbol, scored, suppression, eventId: null };
   }
 
-  const eventId = await emitEvent(sb, o, w, scored, isSimulated);
-  ctx.noteFired(w, now);
+  const isExploration = suppression.isExploration ?? false;
+  const eventId = await emitEvent(sb, o, w, scored, isSimulated, isExploration);
+  ctx.noteFired(w, now, isExploration);
 
   return { symbol: w.symbol, scored, suppression, eventId };
 }

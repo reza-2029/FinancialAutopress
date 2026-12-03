@@ -97,7 +97,7 @@ export function buildUserMessage(brief: ArticleBrief): string {
     brief.question,
     ``,
     `## When it was fielded`,
-    `${brief.fieldedAt} — invitations sent to ${brief.recipientCount} recipient${
+    `${brief.fieldedAt} — fielded to ${brief.recipientCount} respondent${
       brief.recipientCount === 1 ? "" : "s"
     }.`,
     ``,

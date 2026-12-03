@@ -37,7 +37,7 @@ describe("market hours", () => {
 
 describe("suppression chain", () => {
   it("passes a clean high-scoring event", () => {
-    expect(run()).toEqual({ suppressed: false });
+    expect(run()).toEqual({ suppressed: false, isExploration: false });
   });
 
   it("floors trivial moves even when sigma is tiny", () => {

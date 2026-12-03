@@ -9,6 +9,12 @@ function num(name: string, fallback: number): number {
   return Number.isFinite(parsed) ? parsed : fallback;
 }
 
+function flag(name: string, fallback: boolean): boolean {
+  const raw = process.env[name];
+  if (raw === undefined || raw === "") return fallback;
+  return !["0", "false", "no", "off"].includes(raw.trim().toLowerCase());
+}
+
 export interface TriggerConfig {
   /** Fire at or above this score. Tune with `npm run backtest`. */
   scoreThreshold: number;
@@ -29,6 +35,19 @@ export interface TriggerConfig {
   concurrencyCap: number;
   /** Tier 3 names never fire on their own. */
   minTier: number;
+
+  /**
+   * Below this score nothing fires, ever. Between it and `scoreThreshold` sits
+   * the exploration band: the only place the learner can get observations its
+   * own threshold did not already approve.
+   */
+  explorationFloor: number;
+  /** Probability an eligible sub-threshold candidate is explored. */
+  explorationRate: number;
+  /** Hard ceiling on exploration events per rolling 7 days. The spend guard. */
+  explorationPerWeek: number;
+  /** Set false to freeze the learner and score exactly as the hand-set tiers do. */
+  learningEnabled: boolean;
 }
 
 export function loadConfig(): TriggerConfig {
@@ -43,6 +62,10 @@ export function loadConfig(): TriggerConfig {
     dailyCap: num("TRIGGER_DAILY_CAP", 3),
     concurrencyCap: num("TRIGGER_CONCURRENCY_CAP", 1),
     minTier: num("TRIGGER_MIN_TIER", 2),
+    explorationFloor: num("TRIGGER_EXPLORATION_FLOOR", 50),
+    explorationRate: num("TRIGGER_EXPLORATION_RATE", 0.08),
+    explorationPerWeek: num("TRIGGER_EXPLORATION_PER_WEEK", 1),
+    learningEnabled: flag("TRIGGER_LEARNING_ENABLED", true),
   };
 }
 

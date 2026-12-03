@@ -1,3 +1,4 @@
+import { inertSalienceModel, type SalienceModel } from "@/lib/learning/salience";
 import { logOddsShift } from "./odds";
 import type {
   EventKind,
@@ -36,10 +37,20 @@ export function kindFor(w: WatchlistEntry): EventKind {
  * backtest possible, the unit tests trivial, and lets the simulate endpoint run
  * the genuine path rather than a parallel fake.
  */
+export interface ScoreOptions {
+  /**
+   * The yield learner. Omitted, or inert, the scorer behaves exactly as the
+   * hand-set tiers say — which is what every backtest and unit test written
+   * before the learner existed still expects.
+   */
+  model?: SalienceModel;
+}
+
 export function scoreEvent(
   o: Observation,
   w: WatchlistEntry,
   h: History,
+  opts: ScoreOptions = {},
 ): Scored {
   const absMove = Math.abs(o.percentChange);
   const sigma = w.sigma20dPct > 0 ? absMove / w.sigma20dPct : 0;
@@ -92,6 +103,17 @@ export function scoreEvent(
       salience = w.tier === 1 ? 25 : w.tier === 2 ? 15 : 5;
   }
 
+  // The learned correction to the hand-set prior. Bounded by the learner's own
+  // drift cap, so a topic that has reliably produced disagreement rises a
+  // little and one that has reliably produced unanimity falls a little, but
+  // neither can escape the tier structure entirely.
+  //
+  // Clamped so salience stays non-negative: a topic can be dull, not harmful.
+  const model = opts.model ?? inertSalienceModel;
+  const rawAdjustment = model.adjustmentFor(w.symbol, w.sector, w.assetClass);
+  const salienceAdjustment = Math.max(-salience, rawAdjustment);
+  salience += salienceAdjustment;
+
   // Day-N decay: the fourth day of a selloff is not news. consecutiveDaysMoving
   // counts PRIOR sessions, so a fresh move pays the full 20.
   const novelty = 20 * Math.pow(0.5, Math.max(0, h.consecutiveDaysMoving));
@@ -114,6 +136,7 @@ export function scoreEvent(
       novelty: round1(novelty),
       opinionGap: round1(opinionGap),
       direction: round1(direction),
+      salienceAdjustment: round1(salienceAdjustment),
     },
     sigma: Math.round(sigma * 100) / 100,
     kind: kindFor(w),

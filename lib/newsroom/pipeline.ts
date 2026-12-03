@@ -10,6 +10,7 @@ import {
   RECIPIENTS,
 } from "./config";
 import { noResponsesYet, responseCount } from "./readiness";
+import { captureYield } from "@/lib/learning/capture";
 import { assertWritable, saveArticle } from "./store";
 import { writeArticle } from "./write";
 
@@ -165,6 +166,8 @@ export interface PublishOutcome {
   headline?: string;
   reason?: string;
   spentUsd: number;
+  /** The grade this story earned, 0..1. Null when it could not be computed. */
+  storyYield?: number | null;
 }
 
 /** Phase B. Fetches results for one waiting survey and writes the article. */
@@ -237,6 +240,14 @@ export async function publishNextStory(): Promise<PublishOutcome | null> {
       .eq("id", survey.eventId);
   }
 
+  // Close the feedback loop. Last, and deliberately unable to fail the run:
+  // the article is already stored and the money is already spent.
+  const graded = await captureYield(sb, {
+    eventId: survey.eventId,
+    surveyId: survey.surveyId,
+    resultsText: text,
+  });
+
   return {
     surveyRecordId: survey.id,
     eventId: survey.eventId,
@@ -244,6 +255,7 @@ export async function publishNextStory(): Promise<PublishOutcome | null> {
     published: true,
     headline: article.headline,
     spentUsd,
+    storyYield: graded?.yield ?? null,
   };
 }
 
