@@ -1,0 +1,29 @@
+# Nightly housekeeping: recompute sigma from daily closes, pull FRED levels,
+# collapse past sessions to one observation per symbol.
+name: nightly
+
+on:
+  schedule:
+    - cron: "0 22 * * 1-5"
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Nightly maintenance
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          set -euo pipefail
+          code=$(curl -sS -o /tmp/out.json -w '%{http_code}' --max-time 300 \
+            -X POST "$APP_URL/api/cron/nightly" \
+            -H 'content-type: application/json' \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            -d '{}')
+          echo "HTTP $code"
+          cat /tmp/out.json
+          echo
+          case "$code" in 2*) ;; *) echo "::error::nightly returned $code"; exit 1 ;; esac

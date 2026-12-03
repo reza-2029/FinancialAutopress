@@ -1,0 +1,36 @@
+# Hourly market poll, US market hours only.
+#
+# 14:00-21:00 UTC Mon-Fri is 09:30-16:00 ET during EST. NOTE: GitHub Actions
+# cron is UTC with no DST handling, so shift this to '0 13-20' when the US
+# moves to EDT in March.
+name: poll
+
+on:
+  schedule:
+    - cron: "0 14-21 * * 1-5"
+  workflow_dispatch:
+
+concurrency:
+  group: poll
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Poll quotes and prediction markets
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          set -euo pipefail
+          code=$(curl -sS -o /tmp/out.json -w '%{http_code}' --max-time 120 \
+            -X POST "$APP_URL/api/cron/poll" \
+            -H 'content-type: application/json' \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            -d '{}')
+          echo "HTTP $code"
+          cat /tmp/out.json
+          echo
+          case "$code" in 2*) ;; *) echo "::error::poll returned $code"; exit 1 ;; esac

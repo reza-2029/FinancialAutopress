@@ -1,0 +1,42 @@
+# The autonomous loop.
+#
+# Replaces the pg_cron schedule in supabase/cron.sql, which never fired and
+# cannot be diagnosed from outside the database (the `cron` schema is not
+# exposed through Supabase's REST API). GitHub Actions is visible: every run
+# has a log, a status, and a manual trigger.
+name: pipeline
+
+on:
+  schedule:
+    # Every 15 minutes. Both phases are cheap no-ops when there is nothing to
+    # do: phase A only acts when a trigger event is waiting, phase B only when
+    # a survey is old enough to be worth $0.50 to check.
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  # Never two at once: each commissioned story costs real money.
+  group: pipeline
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Commission and publish
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          set -euo pipefail
+          code=$(curl -sS -o /tmp/out.json -w '%{http_code}' --max-time 540 \
+            -X POST "$APP_URL/api/pipeline/run" \
+            -H 'content-type: application/json' \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            -d '{}')
+          echo "HTTP $code"
+          cat /tmp/out.json
+          echo
+          # A non-2xx is a real failure and should turn the run red.
+          case "$code" in 2*) ;; *) echo "::error::pipeline returned $code"; exit 1 ;; esac
