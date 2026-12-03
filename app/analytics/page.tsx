@@ -165,10 +165,6 @@ export default async function AnalyticsPage() {
           <b>{money(over60Best.price)}</b>
           <span>what readers over 60 will pay — against {money(genZBest.price)} for Gen Z</span>
         </div>
-        <div className="stat">
-          <b>{genZ.retention12m}%</b>
-          <span>of Gen Z expect to still subscribe in a year, against {over60.retention12m}% of the over-60s</span>
-        </div>
       </div>
 
       {/* ------------------------------------------------------------- 1 */}
@@ -287,12 +283,12 @@ export default async function AnalyticsPage() {
             </span>
           </li>
           <li>
-            <b>Fix the retention problem at the bottom tier.</b>
+            <b>Answer the objection people actually give.</b>
             <span>
-              Only {genZ.retention12m}% of Gen Z expect to stay a year, and the reason
-              given most often is &ldquo;{CHURN_REASONS[0].reason}&rdquo; (
-              {CHURN_REASONS[0].pct}%). A cheaper tier is the answer to that, not more
-              marketing.
+              The reason named most often by readers at risk of leaving is &ldquo;
+              {CHURN_REASONS[0].reason}&rdquo; ({CHURN_REASONS[0].pct}%). That is a
+              pricing problem, not a marketing one, and the cheap tier is the answer to
+              it.
             </span>
           </li>
         </ol>
