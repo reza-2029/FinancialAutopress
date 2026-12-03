@@ -125,11 +125,7 @@ export default async function AnalyticsPage() {
       </div>
 
       <p className="provenance">
-        <strong>Sample data.</strong> {PANEL.fromFlashpointPanel} of these{" "}
-        {PANEL.total} respondents are the synthetic panel that answered the December
-        rate-decision survey; the other {PANEL.modelled} are modelled on the same shape.
-        Nothing here is a measurement of real readers — it shows what this tool reports
-        once real surveys are behind it.
+        <strong>From synthetic datasets.</strong>
       </p>
 
       <div className="stat-row">
